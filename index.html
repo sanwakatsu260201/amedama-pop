@@ -4,55 +4,63 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>あめだまポップ</title>
-<meta name="claude:search" content="スマホで遊べるオリジナルの落ち物パズルゲーム。2つ組で落ちてくるあめだまを動かして回し、同じ色を4つ以上つなげると消え、連鎖するとスコアが伸びる。部屋番号を共有すると友だちとネット対戦でき、連鎖すると相手にじゃまだまが降る。紫の背景にピンクの枠、つやつやしたあめだまの連鎖パズル。">
-<meta name="theme-color" content="#24103a">
+<meta name="claude:search" content="スマホで遊べるオリジナルの落ち物パズルゲーム。2つ組で落ちてくるあめだまを動かして回し、同じ色を3つ・4つ・5つから選んだ数つなげると消え、連鎖するとスコアが伸びる。部屋番号や招待リンクで友だちとネット対戦でき、連鎖すると相手にじゃまだまが降る。明るいポップなグリーンの画面に、つやつやしたカラフルなあめだま。BGMと効果音つき。">
+<meta name="theme-color" content="#3ddc84">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#24103a;--bg2:#3a1659;--pink:#ff8fc7;--ink:#fff4fb;--sub:#d9b8ee;--acc:#ffe14d}
+:root{color-scheme:light;--g1:#d9ffe6;--g2:#8ff0b0;--g3:#2fd170;--g4:#14994a;--ink:#0d3b23;--sub:#2f6b48;--acc:#ffe14d;--pk:#ff4f8b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 70%);color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+body{margin:0;background:linear-gradient(170deg,var(--g1),var(--g2) 60%,#5fe394);color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+button,a.btn{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
 header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0 6px;max-width:520px;width:100%;margin:0 auto}
-h1{margin:0;font-size:clamp(24px,6vw,32px);line-height:1.05;font-weight:800;color:var(--pink);text-shadow:0 2px 0 #7a1f55}
-.hb{white-space:nowrap;background:#ffffff1a;border:2px solid #ffffff33;border-radius:999px;padding:0 14px;min-height:44px;font-size:14px}
+h1{margin:0;font-size:clamp(22px,6vw,32px);line-height:1.05;font-weight:800;color:var(--g4);text-shadow:0 2px 0 #fff,0 4px 0 #0b6b33}
+.hb{white-space:nowrap;background:#fff;border:2px solid var(--g3);color:var(--g4);border-radius:999px;padding:0 12px;min-height:44px;font-size:14px;font-weight:800;box-shadow:0 3px 0 var(--g4)}
+.hb:active{transform:translateY(2px);box-shadow:0 1px 0 var(--g4)}
 </style>
 <header><h1>あめだまポップ</h1><span style="display:flex;gap:6px"><button id="snd" class="hb">♪ 全部</button><button id="menu" class="hb">メニュー</button></span></header>
 
 <style>
 #wrap{flex:1;min-height:0;display:flex;gap:10px;justify-content:center;align-items:center;max-width:520px;width:100%;margin:0 auto}
-#frame{position:relative;padding:6px;border-radius:18px;background:linear-gradient(#ffb3dc,#e0569c);box-shadow:0 8px 0 #7a1f55,0 14px 30px #0008;touch-action:none}
-#bd{display:block;border-radius:12px;background:#170826}
-#warn{position:absolute;left:6px;right:6px;top:6px;text-align:center;font-size:14px;font-weight:800;color:#fff;background:#6d6580e6;border-radius:12px 12px 0 0;padding:2px 0;pointer-events:none}
+#frame{position:relative;padding:6px;border-radius:18px;background:linear-gradient(#b6ffcb,var(--g3));box-shadow:0 7px 0 var(--g4),0 14px 26px #0b6b3355;touch-action:none}
+#bd{display:block;border-radius:12px;background:#f6fff8}
+#warn{position:absolute;left:6px;right:6px;top:6px;text-align:center;font-size:14px;font-weight:800;color:#fff;background:#5d6b73e6;border-radius:12px 12px 0 0;padding:2px 0;pointer-events:none}
 #warn[hidden]{display:none}
-#side{display:flex;flex-direction:column;gap:10px;width:84px;align-self:flex-start;margin-top:4px}
-.box{background:#ffffff14;border:2px solid #ffffff26;border-radius:14px;padding:8px 6px;text-align:center}
-.lab{font-size:13px;color:var(--sub)}
-.val{font-size:20px;font-weight:800;line-height:1.2}
+#side{display:flex;flex-direction:column;gap:8px;width:84px;align-self:flex-start;margin-top:4px}
+.box{background:#ffffffd0;border:2px solid #fff;border-radius:14px;padding:6px;text-align:center;box-shadow:0 3px 0 #0b6b3333}
+.lab{font-size:13px;color:var(--sub);font-weight:800}
+.val{font-size:20px;font-weight:800;line-height:1.2;color:var(--ink)}
+.val.s{font-size:15px}
 #nx,#op{display:block;margin:4px auto 0}
-#op{background:#170826;border-radius:6px}
-#opw{font-size:13px;font-weight:800;color:#fff;min-height:20px}
+#op{background:#f6fff8;border-radius:6px;border:1px solid #cdeed8}
+#opw{font-size:13px;font-weight:800;color:#5d6b73;min-height:20px}
 body:not(.vs) .vsonly,body.vs .soloonly{display:none}
-#pop{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:34px;font-weight:800;color:var(--acc);text-shadow:0 3px 0 #a0400c,0 0 18px #ffb000aa;pointer-events:none;opacity:0}
+#pop{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:36px;font-weight:800;color:var(--pk);-webkit-text-stroke:2px #fff;paint-order:stroke;text-shadow:0 3px 0 #b3195a55;pointer-events:none;opacity:0}
 #pop.go{animation:pop .9s ease-out}
 @keyframes pop{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(1.15)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-30px)}}
-#ov{position:absolute;inset:6px;border-radius:12px;background:#170826ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:14px}
+#ov{position:absolute;inset:6px;border-radius:12px;background:#f6fffaf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:12px;overflow-y:auto}
 #ov[hidden]{display:none}
-#ov h2{margin:0;font-size:26px;line-height:1.1;color:var(--pink)}
+#ov h2{margin:0;font-size:26px;line-height:1.1;color:var(--g4)}
 #ov p{margin:0;font-size:14px;color:var(--sub)}
-#ov .big{font-size:40px;font-weight:800;letter-spacing:.08em;color:var(--acc);line-height:1}
-.b1,.b2{border:0;border-radius:999px;min-height:50px;padding:0 22px;font-size:17px;font-weight:800;width:100%;max-width:220px}
-.b1{background:var(--acc);color:#3a1659;box-shadow:0 5px 0 #b08a00}
-.b2{background:#ffffff22;box-shadow:0 5px 0 #0006}
-.b1:active,.b2:active{transform:translateY(3px);box-shadow:none}
-#code{font:inherit;font-size:28px;font-weight:800;text-align:center;letter-spacing:.15em;width:100%;max-width:200px;min-height:52px;border-radius:12px;border:2px solid var(--pink);background:#fff;color:#3a1659}
+#ov .big{font-size:40px;font-weight:800;letter-spacing:.08em;color:var(--pk);line-height:1}
+.b1,.b2,.bl{display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;min-height:48px;padding:0 18px;font-size:17px;font-weight:800;width:100%;max-width:220px;text-decoration:none}
+.b1{background:var(--acc);color:#5a4300;box-shadow:0 5px 0 #c9a400}
+.b2{background:#fff;color:var(--g4);border:2px solid var(--g3);box-shadow:0 5px 0 var(--g4)}
+.bl{background:#06c755;color:#fff;box-shadow:0 5px 0 #048a3b}
+.b1:active,.b2:active,.bl:active{transform:translateY(3px);box-shadow:none}
+.b1:disabled{opacity:.7}
+.seg{display:flex;gap:6px;width:100%;max-width:220px}
+.seg button{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--g3);background:#fff;color:var(--g4);font-weight:800;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--g3);color:#fff}
+#code{font:inherit;font-size:28px;font-weight:800;text-align:center;letter-spacing:.15em;width:100%;max-width:200px;min-height:52px;border-radius:12px;border:2px solid var(--g3);background:#fff;color:var(--ink)}
+#url{font:inherit;font-size:13px;width:100%;max-width:240px;min-height:36px;border-radius:8px;border:1px solid #9bdcb2;background:#fff;color:var(--ink);padding:0 6px}
 </style>
 <div id="wrap">
   <div id="frame">
@@ -64,6 +72,7 @@ body:not(.vs) .vsonly,body.vs .soloonly{display:none}
   <div id="side">
     <div class="box"><div class="lab">ネクスト</div><canvas id="nx"></canvas></div>
     <div class="box"><div class="lab">スコア</div><div class="val" id="sc">0</div></div>
+    <div class="box"><div class="lab">ルール</div><div class="val s" id="rl">4つ消し</div></div>
     <div class="box vsonly"><div class="lab">あいて</div><canvas id="op"></canvas><div id="opw"></div></div>
     <div class="box soloonly"><div class="lab">ベスト</div><div class="val" id="bs">0</div></div>
     <div class="box soloonly"><div class="lab">最大連鎖</div><div class="val" id="mc">0</div></div>
@@ -72,10 +81,11 @@ body:not(.vs) .vsonly,body.vs .soloonly{display:none}
 
 <style>
 #pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:520px;width:100%;margin:10px auto 12px}
-#pad button{min-height:60px;border-radius:16px;border:0;background:#ffffff1f;box-shadow:0 4px 0 #0006;font-size:24px;font-weight:800;touch-action:none}
-#pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #0006;background:#ffffff33}
-#pad .dr{background:var(--pink);color:#3a1659}
-#pad small{display:block;font-size:11px;font-weight:500;line-height:1}
+#pad button{min-height:60px;border-radius:16px;border:0;background:#fff;color:var(--g4);box-shadow:0 4px 0 var(--g4);font-size:24px;font-weight:800;touch-action:none}
+#pad button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--g4);background:#e6fff0}
+#pad .dr{background:var(--pk);color:#fff;box-shadow:0 4px 0 #b3195a}
+#pad .dr:active{background:#ff6b9d;box-shadow:0 1px 0 #b3195a}
+#pad small{display:block;font-size:11px;font-weight:800;line-height:1}
 </style>
 <div id="pad">
   <button data-a="l" aria-label="左へ">◀</button>
@@ -85,30 +95,33 @@ body:not(.vs) .vsonly,body.vs .soloonly{display:none}
   <button data-a="d" class="dr" aria-label="落とす">▼<small>落とす</small></button>
 </div>
 
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 {
 const C=6,R=13,G=4;
-const COL=['#ff4d6d','#3fa9f5','#47c96b','#ffc83d','#cfc8dc'],DK=['#a3102f','#0f5a9e','#1b7a37','#b37a00','#5e5672'];
+const COL=['#ff4f8b','#2db4ff','#ffcf1f','#b066ff','#c9d2d8'],DK=['#c0124f','#0a6fb8','#c48a00','#6b23c4','#6b7780'];
 const CB=[1,8,16,32,64,96,128,160,192,224,256,288,320,352,384,416,448,480,512];
 const D=[[0,-1],[1,0],[0,1],[-1,0]];
-const PRE='amedamapop-v1-';
+const BROKER='wss://broker.hivemq.com:8884/mqtt',TOPIC='amedamapop/v2/room/';
 const $=i=>document.getElementById(i);
 const cv=$('bd'),ctx=cv.getContext('2d'),nx=$('nx'),nc=nx.getContext('2d'),opc=$('op'),oc=opc.getContext('2d');
 const wrap=$('wrap'),ov=$('ov'),pop=$('pop');
+const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:+v}catch(e){return d}};
+const lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let S,cs=30,acc=0,pt=0,last=0,sendT=0;
-let mode='solo',peer=null,conn=null,isHost=false,rng=Math.random,again={me:false,op:false},OP=null,roomCode='';
+let mode='solo',isHost=false,rng=Math.random,again={me:false,op:false},OP=null,roomCode='';
+const okN=n=>[3,4,5].includes(n)?n:4;
+let need=okN(ls('amedama-need',4));
 
 const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const rnd=()=>Math.floor(rng()*4);
 const pair=()=>[rnd(),rnd()];
-const loadBest=()=>{try{return +localStorage.getItem('amedama-best')||0}catch(e){return 0}};
-const saveBest=v=>{try{localStorage.setItem('amedama-best',v)}catch(e){}};
-const fresh=ph=>({g:Array.from({length:R},()=>Array(C).fill(-1)),p:null,n:[pair(),pair()],sc:0,ch:0,mc:0,cnt:0,ph,fl:[],atk:0,pend:0,best:Math.max(loadBest(),S?S.best:0)});
+const bestKey=()=>'amedama-best'+(need===4?'':'-'+need);
+const fresh=(ph,nd)=>({g:Array.from({length:R},()=>Array(C).fill(-1)),p:null,n:[pair(),pair()],sc:0,ch:0,mc:0,cnt:0,ph,fl:[],atk:0,pend:0,need:nd||need,best:ls(bestKey(),0)});
 
 /* ---- sound ---- */
 let AC=null,sfxG,bgmG,bgmOn=false,step=0,nextT=0,btimer=null;
-let snd=(()=>{try{return +localStorage.getItem('amedama-sound')||0}catch(e){return 0}})(); /* 0全部 1効果音 2なし */
+let snd=ls('amedama-sound',0)%3;
 const SNL=['♪ 全部','♪ 効果音','♪ なし'];
 const SPB=60/144/2;
 const MEL=[72,0,76,79,77,76,74,0, 72,0,67,0,69,71,72,0, 74,0,77,81,79,77,76,0, 74,76,77,74,72,0,0,0,
@@ -158,16 +171,12 @@ function sched(){
 function bgmStart(){if(!AC||snd!==0||bgmOn)return;bgmOn=true;step=0;nextT=AC.currentTime+.1;btimer=setInterval(sched,50)}
 function bgmStop(){bgmOn=false;clearInterval(btimer)}
 const playing=()=>S&&['fall','clear','wait'].includes(S.ph);
-function applySnd(){
-  document.getElementById('snd').textContent=SNL[snd];
-  if(snd===0&&playing())bgmStart();else bgmStop();
-}
+function applySnd(){$('snd').textContent=SNL[snd];if(snd===0&&playing())bgmStart();else bgmStop()}
 
+/* ---- game ---- */
 const cells=p=>[[p.x,p.y,p.a],[p.x+D[p.r][0],p.y+D[p.r][1],p.b]];
 const free=(x,y)=>x>=0&&x<C&&y<R&&(y<0||S.g[y][x]<0);
 const fits=p=>cells(p).every(([x,y])=>free(x,y));
-
-/* ---- game ---- */
 function spawn(){
   const [a,b]=S.n.shift();S.n.push(pair());
   if(S.g[1][2]>=0){S.p=null;lose();return}
@@ -208,7 +217,7 @@ function groups(){
     while(st.length){const [cx,cy]=st.pop();grp.push([cx,cy]);
       for(const [dx,dy] of D){const ax=cx+dx,ay=cy+dy;
         if(ax>=0&&ax<C&&ay>=1&&ay<R&&!seen[ay][ax]&&S.g[ay][ax]===c){seen[ay][ax]=true;st.push([ax,ay])}}}
-    if(grp.length>=4)out.push(...grp);
+    if(grp.length>=S.need)out.push(...grp);
   }
   return out;
 }
@@ -235,10 +244,10 @@ function clearNow(){
   S.fl=[];grav();resolve();
 }
 function dropGarbage(){
-  let n=Math.min(S.pend,30);S.pend-=n;if(n>0)sfx('garb');
-  const add=Array(C).fill(Math.floor(n/C));let rem=n%C;
+  const n=Math.min(S.pend,30);S.pend-=n;if(n>0)sfx('garb');
+  const add=Array(C).fill(Math.floor(n/C));
   const cols=[0,1,2,3,4,5].sort(()=>Math.random()-.5);
-  for(let i=0;i<rem;i++)add[cols[i]]++;
+  for(let i=0;i<n%C;i++)add[cols[i]]++;
   for(let x=0;x<C;x++){
     let h=0;for(let y=0;y<R;y++)if(S.g[y][x]>=0)h++;
     for(let k=0;k<add[x]&&h<R;k++,h++)S.g[R-1-h][x]=G;
@@ -247,77 +256,115 @@ function dropGarbage(){
 function lose(){
   S.ph='over';bgmStop();sfx('lose');
   if(mode==='vs'){send({t:'lose'});result(false);return}
-  if(S.sc>S.best){S.best=S.sc;saveBest(S.best)}
+  if(S.sc>S.best){S.best=S.sc;lset(bestKey(),S.best)}
   screen('over');
 }
 function win(){if(S.ph==='over')return;S.ph='over';S.p=null;bgmStop();sfx('win');result(true)}
 function result(w){again={me:false,op:again.op};screen(w?'win':'lose')}
 function showPop(t){pop.textContent=t;pop.classList.remove('go');void pop.offsetWidth;pop.classList.add('go')}
 function beginSolo(){ac();mode='solo';document.body.classList.remove('vs');rng=Math.random;S=fresh('fall');ov.hidden=true;spawn();bgmStart()}
-function beginVs(seed){
-  rng=mulberry(seed);S=fresh('wait');OP=null;again={me:false,op:false};ov.hidden=true;
+function beginVs(seed,nd){
+  rng=mulberry(seed);S=fresh('wait',okN(nd));OP=null;again={me:false,op:false};ov.hidden=true;
   let i=3;showPop('3');sfx('cnt');
   const tick=()=>{i--;if(S.ph!=='wait')return;if(i>0){showPop(String(i));sfx('cnt');setTimeout(tick,800)}else{showPop('スタート！');sfx('go');spawn();bgmStart()}};
   setTimeout(tick,800);
 }
 
-/* ---- network ---- */
-function send(o){try{if(conn&&conn.open)conn.send(o)}catch(e){}}
-function hangup(){try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}conn=null;peer=null}
-function noLib(){if(typeof Peer==='undefined'){screen('err','通信の準備ができませんでした。電波のよい所で、ページを開き直してください。');return true}return false}
+/* ---- network (中継サーバー経由) ---- */
+let cli=null,myId='',partner=null,topic='',lastSeen=0,hbT=null,joinT=null,connT=null;
+function pub(o,q){if(!cli)return;o.from=myId;try{cli.publish(topic,JSON.stringify(o),{qos:q??1})}catch(e){}}
+function send(o){if(cli&&partner)pub(o,o.t==='b'||o.t==='hb'?0:1)}
+function hangup(){
+  clearInterval(hbT);clearTimeout(joinT);clearTimeout(connT);
+  if(cli){try{if(partner)pub({t:'bye'},0);const c=cli;setTimeout(()=>{try{c.end(true)}catch(e){}},300)}catch(e){}}
+  cli=null;partner=null;
+}
+function netStart(code,onReady){
+  if(typeof mqtt==='undefined'){screen('err','通信の準備ができませんでした。電波のよい所で、ページを開き直してください。');return false}
+  hangup();
+  myId=Math.random().toString(36).slice(2,10);topic=TOPIC+code;
+  let first=true;
+  const c=mqtt.connect(BROKER,{clientId:'ap-'+myId,clean:true,connectTimeout:8000,reconnectPeriod:2000,keepalive:20,
+    will:{topic,payload:JSON.stringify({t:'bye',from:myId}),qos:0,retain:false}});
+  cli=c;
+  connT=setTimeout(()=>{if(cli===c&&first){hangup();screen('err','対戦サーバーにつながりませんでした。電波のよい所で、もう一度お試しください。')}},12000);
+  c.on('connect',()=>c.subscribe(topic,{qos:1},err=>{
+    if(cli!==c)return;
+    if(err){hangup();screen('err','対戦サーバーにつながりませんでした。もう一度お試しください。');return}
+    if(first){first=false;clearTimeout(connT);onReady()}
+  }));
+  c.on('message',(tp,pl)=>{if(cli!==c)return;let m;try{m=JSON.parse(pl.toString())}catch(e){return}if(!m||typeof m!=='object'||m.from===myId)return;handle(m)});
+  c.on('error',()=>{});
+  return true;
+}
+function handle(m){
+  if(!partner){
+    if(isHost&&m.t==='hello'){partner=m.from;pub({t:'welcome',to:m.from});paired();}
+    else if(!isHost&&m.t==='welcome'&&m.to===myId){partner=m.from;clearTimeout(joinT);paired();}
+    else if(!isHost&&m.t==='full'&&m.to===myId){clearTimeout(joinT);hangup();screen('err','その部屋はもう2人そろっています。')}
+    return;
+  }
+  if(m.from!==partner){if(isHost&&m.t==='hello')pub({t:'full',to:m.from});return}
+  lastSeen=Date.now();
+  if(m.t==='bye'){lost();return}
+  onMsg(m);
+}
+function paired(){
+  mode='vs';document.body.classList.add('vs');lastSeen=Date.now();
+  if(location.hash)history.replaceState(null,'',location.pathname);
+  clearInterval(hbT);hbT=setInterval(()=>{send({t:'hb'});if(Date.now()-lastSeen>20000)lost()},2000);
+  if(isHost)startRound();else{ov.hidden=false;ov.innerHTML='<h2>つながりました</h2><p>まもなく始まります</p>'}
+}
+function lost(){if(mode!=='vs')return;hangup();bgmStop();if(S&&S.ph!=='title')S.ph='over';screen('err','あいてとの接続が切れました。')}
 function host(){
-  if(noLib())return;hangup();isHost=true;
-  roomCode=String(Math.floor(100000+Math.random()*900000));
-  screen('wait-host');
-  peer=new Peer(PRE+roomCode);
-  peer.on('connection',c=>{if(conn&&conn.open){c.close();return}wire(c)});
-  peer.on('error',e=>{if(e.type==='unavailable-id')host();else screen('err','つながりませんでした（'+e.type+'）。もう一度お試しください。')});
+  isHost=true;roomCode=String(Math.floor(100000+Math.random()*900000));
+  screen('connecting');
+  netStart(roomCode,()=>screen('wait-host'));
 }
 function join(code){
-  if(noLib())return;
   if(!/^\d{6}$/.test(code)){screen('join','6けたの数字を入れてください');return}
-  hangup();isHost=false;roomCode=code;screen('connecting');
-  peer=new Peer();
-  peer.on('open',()=>wire(peer.connect(PRE+code,{reliable:true})));
-  peer.on('error',e=>screen(e.type==='peer-unavailable'?'join':'err',e.type==='peer-unavailable'?'その部屋が見つかりません。番号を確かめてください':'つながりませんでした（'+e.type+'）。もう一度お試しください。'));
+  isHost=false;roomCode=code;screen('connecting');
+  netStart(code,()=>{
+    pub({t:'hello'});
+    joinT=setTimeout(()=>{if(!partner){pub({t:'hello'})}},2500);
+    setTimeout(()=>{if(!partner&&cli&&!isHost){hangup();screen('join','その部屋が見つかりません。部屋をつくった人の画面がひらいているか確かめてください')}},7000);
+  });
 }
-function wire(c){
-  conn=c;
-  c.on('open',()=>{mode='vs';document.body.classList.add('vs');if(isHost)startRound()});
-  c.on('data',onMsg);
-  c.on('close',()=>{if(mode==='vs'){conn=null;if(S.ph!=='title')S.ph='over';screen('err','あいてとの接続が切れました。')}});
-}
-function startRound(){const seed=Math.floor(Math.random()*2**31);send({t:'start',seed});beginVs(seed)}
+function startRound(){const seed=Math.floor(Math.random()*2**31);send({t:'start',seed,need});beginVs(seed,need)}
 function onMsg(m){
-  if(!m||typeof m!=='object')return;
-  if(m.t==='start'&&!isHost)beginVs(m.seed|0);
-  else if(m.t==='g'&&S.ph!=='over'){S.pend+=Math.max(0,m.n|0);sfx('warn')}
+  if(m.t==='start'&&!isHost)beginVs(m.seed|0,m.need|0);
+  else if(m.t==='g'&&S.ph!=='over'&&S.ph!=='title'){S.pend+=Math.max(0,m.n|0);sfx('warn')}
   else if(m.t==='b'&&Array.isArray(m.g))OP=m;
   else if(m.t==='lose')win();
   else if(m.t==='again'){again.op=true;checkAgain()}
 }
 function checkAgain(){if(isHost&&again.me&&again.op){again={me:false,op:false};startRound()}}
+const inviteUrl=()=>location.origin+location.pathname+'#'+roomCode;
 
 /* ---- screens ---- */
 function screen(k,msg){
   ov.hidden=false;
+  const seg='<p>消える数</p><div class="seg">'+[3,4,5].map(n=>'<button data-k="n'+n+'" aria-pressed="'+(need===n)+'">'+n+'つ</button>').join('')+'</div>';
   const T={
-    title:'<h2>あめだまポップ</h2><p>同じ色を4つつなげると消えます</p><button class="b1" data-k="solo">ひとりで遊ぶ</button><button class="b1" data-k="host">部屋をつくる</button><button class="b2" data-k="join">部屋に入る</button><p>左右スワイプ：移動　タップ：回転<br>下にスワイプ：落とす</p>',
+    title:'<h2>あめだまポップ</h2>'+seg+'<button class="b1" data-k="solo">ひとりで遊ぶ</button><button class="b1" data-k="host">部屋をつくる</button><button class="b2" data-k="join">部屋に入る</button><p>左右スワイプ：移動　タップ：回転<br>下にスワイプ：落とす</p>',
     over:'<h2>ゲームオーバー</h2><p id="m1"></p><button class="b1" data-k="solo">もう一回</button><button class="b2" data-k="title">メニューへ</button>',
-    'wait-host':'<h2>部屋をつくりました</h2><p>この番号を友だちに伝えてください</p><div class="big" id="m1"></div><button class="b1" data-k="copy" id="cp">招待リンクをコピー</button><p>友だちが入ると始まります</p><button class="b2" data-k="title">やめる</button>',
+    'wait-host':'<h2>部屋をつくりました</h2><p id="m2"></p><div class="big" id="m1"></div><a class="bl" id="line" target="_blank" rel="noopener">LINEで招待する</a><button class="b2" data-k="copy">招待リンクをコピー</button><input id="url" readonly aria-label="招待リンク"><p>友だちが入ると始まります。<br>この画面のまま待ってください</p><button class="b2" data-k="title">やめる</button>',
     join:'<h2>部屋に入る</h2><p id="m1">友だちの部屋番号（6けた）</p><input id="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000"><button class="b1" data-k="go">入る</button><button class="b2" data-k="title">もどる</button>',
     connecting:'<h2>接続しています…</h2><button class="b2" data-k="title">やめる</button>',
-    win:'<h2>かち！</h2><p id="m1"></p><button class="b1" data-k="again" id="ag">もう一回</button><button class="b2" data-k="title">メニューへ</button>',
-    lose:'<h2>まけ…</h2><p id="m1"></p><button class="b1" data-k="again" id="ag">もう一回</button><button class="b2" data-k="title">メニューへ</button>',
+    win:'<h2>かち！</h2><p id="m1"></p><button class="b1" data-k="again">もう一回</button><button class="b2" data-k="title">メニューへ</button>',
+    lose:'<h2>まけ…</h2><p id="m1"></p><button class="b1" data-k="again">もう一回</button><button class="b2" data-k="title">メニューへ</button>',
     err:'<h2>おしらせ</h2><p id="m1"></p><button class="b1" data-k="title">メニューへ</button>'
   };
   ov.innerHTML=T[k];
   const m1=$('m1');
-  if(k==='over')m1.textContent='スコア '+S.sc.toLocaleString()+'　最大 '+S.mc+'連鎖';
-  if(k==='wait-host')m1.textContent=roomCode;
-  if(k==='win'||k==='lose')m1.textContent='スコア '+S.sc.toLocaleString()+'　最大 '+S.mc+'連鎖';
+  if(k==='over'||k==='win'||k==='lose')m1.textContent='スコア '+S.sc.toLocaleString()+'　最大 '+S.mc+'連鎖';
+  if(k==='wait-host'){
+    m1.textContent=roomCode;$('m2').textContent='ルール：'+need+'つで消える。この番号かリンクを友だちに送ってください';
+    const u=inviteUrl();$('url').value=u;
+    $('line').href='https://line.me/R/share?text='+encodeURIComponent('あめだまポップで対戦しよう！\n'+u);
+  }
   if(k==='err')m1.textContent=msg||'';
-  if(k==='join'){if(msg)m1.textContent=msg;const ci=$('code');ci.value=roomCode;ci.focus()}
+  if(k==='join'){if(msg)m1.textContent=msg;$('code').value=roomCode}
 }
 ov.addEventListener('click',e=>{
   const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
@@ -326,38 +373,49 @@ ov.addEventListener('click',e=>{
   else if(k==='join'){roomCode='';screen('join')}
   else if(k==='go')join($('code').value.trim());
   else if(k==='title')toTitle();
+  else if(/^n[345]$/.test(k)){need=+k[1];lset('amedama-need',need);S=fresh('title');screen('title')}
   else if(k==='copy'){
-    const url=location.origin+location.pathname+'#'+roomCode;
-    navigator.clipboard?.writeText(url).then(()=>{b.textContent='コピーしました'},()=>{b.textContent=url}).catch(()=>{});
+    const u=inviteUrl(),inp=$('url');
+    const done=()=>{b.textContent='コピーしました'};
+    const fb=()=>{try{inp.focus();inp.select();inp.setSelectionRange(0,999);document.execCommand('copy');done()}catch(_){b.textContent='下の文字を長押ししてコピー'}};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,fb);else fb();
   }
-  else if(k==='again'){if(!conn||!conn.open){screen('err','あいてとの接続が切れました。');return}again.me=true;send({t:'again'});b.textContent='あいてを待っています';b.disabled=true;checkAgain()}
+  else if(k==='again'){if(!partner){screen('err','あいてとの接続が切れました。');return}again.me=true;send({t:'again'});b.textContent='あいてを待っています';b.disabled=true;checkAgain()}
 });
 ov.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code')join(e.target.value.trim())});
 function toTitle(){bgmStop();hangup();mode='solo';document.body.classList.remove('vs');S=fresh('title');screen('title')}
+function fromHash(){
+  const h=location.hash.slice(1);
+  if(!/^\d{6}$/.test(h))return false;
+  if(partner&&h===roomCode)return true;
+  bgmStop();hangup();mode='solo';document.body.classList.remove('vs');S=fresh('title');
+  roomCode=h;screen('join','招待された部屋番号です。「入る」を押してください');return true;
+}
+addEventListener('hashchange',fromHash);
 
 /* ---- draw ---- */
 function candy(c,x,y,s,col,al){
   const r=s*0.44,cx=x+s/2,cy=y+s/2;
   c.globalAlpha=al;
   const g=c.createRadialGradient(cx-r*.35,cy-r*.4,r*.1,cx,cy,r);
-  g.addColorStop(0,'#fff');g.addColorStop(.25,COL[col]);g.addColorStop(1,DK[col]);
+  g.addColorStop(0,'#fff');g.addColorStop(.28,COL[col]);g.addColorStop(1,DK[col]);
   c.fillStyle=g;c.beginPath();c.arc(cx,cy,r,0,7);c.fill();
-  if(s>14){c.strokeStyle='#ffffff55';c.lineWidth=Math.max(1,s*.05);c.beginPath();c.arc(cx,cy,r*.62,Math.PI*1.1,Math.PI*1.45);c.stroke()}
+  if(s>14){c.strokeStyle='#ffffff99';c.lineWidth=Math.max(1,s*.06);c.beginPath();c.arc(cx,cy,r*.62,Math.PI*1.1,Math.PI*1.45);c.stroke()}
   c.globalAlpha=1;
 }
 function draw(){
   const W=cs*C,H=cs*(R-1);
   ctx.clearRect(0,0,W,H);
-  ctx.strokeStyle='#ffffff0d';ctx.lineWidth=1;
+  ctx.strokeStyle='#0b6b3314';ctx.lineWidth=1;
   for(let x=1;x<C;x++){ctx.beginPath();ctx.moveTo(x*cs+.5,0);ctx.lineTo(x*cs+.5,H);ctx.stroke()}
   for(let y=1;y<R-1;y++){ctx.beginPath();ctx.moveTo(0,y*cs+.5);ctx.lineTo(W,y*cs+.5);ctx.stroke()}
-  ctx.strokeStyle='#ff4d6d55';ctx.setLineDash([4,4]);ctx.strokeRect(2*cs+2,2,cs-4,cs-4);ctx.setLineDash([]);
+  ctx.strokeStyle='#ff4f8b88';ctx.setLineDash([4,4]);ctx.strokeRect(2*cs+2,2,cs-4,cs-4);ctx.setLineDash([]);
   const fl=new Set(S.fl.map(([x,y])=>x+','+y));
-  const blink=S.ph==='clear'?(Math.floor(pt/80)%2?0.35:1):1;
+  const blink=S.ph==='clear'?(Math.floor(pt/80)%2?0.3:1):1;
   for(let y=1;y<R;y++)for(let x=0;x<C;x++){const c=S.g[y][x];if(c>=0)candy(ctx,x*cs,(y-1)*cs,cs,c,fl.has(x+','+y)?blink:1)}
   if(S.p&&S.ph==='fall'){
     const gp={...S.p};while(fits({...gp,y:gp.y+1}))gp.y++;
-    for(const [x,y,c] of cells(gp))if(y>=1){ctx.strokeStyle=COL[c];ctx.globalAlpha=.5;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x*cs+cs/2,(y-1)*cs+cs/2,cs*.36,0,7);ctx.stroke();ctx.globalAlpha=1}
+    for(const [x,y,c] of cells(gp))if(y>=1){ctx.strokeStyle=DK[c];ctx.globalAlpha=.45;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x*cs+cs/2,(y-1)*cs+cs/2,cs*.36,0,7);ctx.stroke();ctx.globalAlpha=1}
     for(const [x,y,c] of cells(S.p))if(y>=1)candy(ctx,x*cs,(y-1)*cs,cs,c,1);
   }
   const ns=Math.round(cs*0.8);
@@ -366,6 +424,7 @@ function draw(){
     candy(nc,ns*1.15,ns*.6,ns*.6,S.n[1][1],.8);candy(nc,ns*1.15,ns*1.2,ns*.6,S.n[1][0],.8)}
   const w=$('warn');if(S.pend>0){w.hidden=false;w.textContent='じゃまだま '+S.pend}else w.hidden=true;
   $('sc').textContent=S.sc.toLocaleString();$('bs').textContent=Math.max(S.best,S.sc).toLocaleString();$('mc').textContent=S.mc;
+  $('rl').textContent=S.need+'つ消し';
   if(mode==='vs'){
     const o=12;oc.clearRect(0,0,o*C,o*(R-1));
     if(OP){
@@ -395,7 +454,7 @@ function loop(t){
     acc+=dt;const iv=Math.max(140,750-Math.floor(S.cnt/24)*50);
     if(acc>=iv){acc=0;down()}
   }else if(S.ph==='clear'){pt+=dt;if(pt>420)clearNow()}
-  if(mode==='vs'){sendT+=dt;if(sendT>200){sendT=0;send({t:'b',g:S.g,p:S.p?cells(S.p):null,pd:S.pend})}}
+  if(mode==='vs'&&partner&&S.ph!=='over'){sendT+=dt;if(sendT>250){sendT=0;send({t:'b',g:S.g,p:S.p?cells(S.p):null,pd:S.pend})}}
   draw();requestAnimationFrame(loop);
 }
 
@@ -419,15 +478,15 @@ addEventListener('keydown',e=>{
   if(m){e.preventDefault();act[m]()}
 });
 $('menu').addEventListener('click',toTitle);
-$('snd').addEventListener('click',()=>{ac();snd=(snd+1)%3;try{localStorage.setItem('amedama-sound',snd)}catch(e){}applySnd()});
+$('snd').addEventListener('click',()=>{ac();snd=(snd+1)%3;lset('amedama-sound',snd);applySnd()});
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 for(const ev of ['pointerdown','touchend','click','keydown'])addEventListener(ev,ac,true);
 document.addEventListener('visibilitychange',()=>{if(!AC)return;try{document.hidden?AC.suspend():AC.resume()}catch(e){}});
+addEventListener('pagehide',()=>{if(partner)pub({t:'bye'},0)});
 $('snd').textContent=SNL[snd];
 
 S=fresh('title');
-const h=location.hash.slice(1);
-if(/^\d{6}$/.test(h)){roomCode=h;screen('join','招待された部屋番号です。「入る」を押してください')}else screen('title');
+if(!fromHash())screen('title');
 size();requestAnimationFrame(loop);
 }
 </script>
