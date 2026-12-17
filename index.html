@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>あめだまポップ</title>
-<meta name="claude:search" content="スマホで遊べるオリジナルの落ち物パズルゲーム。2つ組で落ちてくるあめだまを動かして回し、同じ色を3つ・4つ・5つから選んだ数つなげると消え、連鎖するとスコアが伸びる。部屋番号や招待リンクで友だちとネット対戦でき、連鎖すると相手にじゃまだまが降る。明るいポップなグリーンの画面に、つやつやしたカラフルなあめだま。BGMと効果音つき。">
+<meta name="claude:search" content="スマホで遊べるオリジナルの落ち物パズルゲーム。2つ組で落ちてくるあめだまを動かして回し、同じ色を3つ・4つ・5つから選んだ数つなげると消え、CPU対戦もでき、連鎖するとスコアが伸びる。部屋番号や招待リンクで友だちとネット対戦でき、連鎖すると相手にじゃまだまが降る。明るいポップなグリーンの画面に、つやつやしたカラフルなあめだま。BGMと効果音つき。">
 <meta name="theme-color" content="#3ddc84">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
@@ -40,6 +40,7 @@ h1{margin:0;font-size:clamp(22px,6vw,32px);line-height:1.05;font-weight:800;colo
 .val.s{font-size:15px}
 #nx,#op{display:block;margin:4px auto 0}
 #op{background:#f6fff8;border-radius:6px;border:1px solid #cdeed8}
+#opl{font-size:12px;white-space:nowrap}
 #opw{font-size:13px;font-weight:800;color:#5d6b73;min-height:20px}
 body:not(.vs) .vsonly,body.vs .soloonly{display:none}
 #pop{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:36px;font-weight:800;color:var(--pk);-webkit-text-stroke:2px #fff;paint-order:stroke;text-shadow:0 3px 0 #b3195a55;pointer-events:none;opacity:0}
@@ -73,7 +74,7 @@ body:not(.vs) .vsonly,body.vs .soloonly{display:none}
     <div class="box"><div class="lab">ネクスト</div><canvas id="nx"></canvas></div>
     <div class="box"><div class="lab">スコア</div><div class="val" id="sc">0</div></div>
     <div class="box"><div class="lab">ルール</div><div class="val s" id="rl">4つ消し</div></div>
-    <div class="box vsonly"><div class="lab">あいて</div><canvas id="op"></canvas><div id="opw"></div></div>
+    <div class="box vsonly"><div class="lab" id="opl">あいて</div><canvas id="op"></canvas><div id="opw"></div></div>
     <div class="box soloonly"><div class="lab">ベスト</div><div class="val" id="bs">0</div></div>
     <div class="box soloonly"><div class="lab">最大連鎖</div><div class="val" id="mc">0</div></div>
   </div>
@@ -108,7 +109,7 @@ const cv=$('bd'),ctx=cv.getContext('2d'),nx=$('nx'),nc=nx.getContext('2d'),opc=$
 const wrap=$('wrap'),ov=$('ov'),pop=$('pop');
 const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:+v}catch(e){return d}};
 const lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let S,cs=30,acc=0,pt=0,last=0,sendT=0;
+let S,cs=30,last=0,sendT=0,P=null,CPU=null,lv=1,gid=0;
 let mode='solo',isHost=false,rng=Math.random,again={me:false,op:false},OP=null,roomCode='';
 const okN=n=>[3,4,5].includes(n)?n:4;
 let need=okN(ls('amedama-need',4));
@@ -117,7 +118,7 @@ const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+M
 const rnd=()=>Math.floor(rng()*4);
 const pair=()=>[rnd(),rnd()];
 const bestKey=()=>'amedama-best'+(need===4?'':'-'+need);
-const fresh=(ph,nd)=>({g:Array.from({length:R},()=>Array(C).fill(-1)),p:null,n:[pair(),pair()],sc:0,ch:0,mc:0,cnt:0,ph,fl:[],atk:0,pend:0,need:nd||need,best:ls(bestKey(),0)});
+const fresh=(ph,nd)=>({g:Array.from({length:R},()=>Array(C).fill(-1)),p:null,n:[pair(),pair()],sc:0,ch:0,mc:0,cnt:0,ph,fl:[],atk:0,pend:0,acc:0,pt:0,plan:null,at:0,need:nd||need,best:ls(bestKey(),0)});
 
 /* ---- sound ---- */
 let AC=null,sfxG,bgmG,bgmOn=false,step=0,nextT=0,btimer=null;
@@ -158,7 +159,7 @@ const SE={
   win:()=>[72,76,79,84,79,84].forEach((m,i)=>tone(hz(m),i===5?.5:.14,'square',.08,at(i*.13))),
   lose:()=>[67,63,60,55].forEach((m,i)=>tone(hz(m),i===3?.6:.22,'triangle',.14,at(i*.25)))
 };
-function sfx(k,a){if(snd<2&&AC)try{SE[k](a)}catch(e){}}
+function sfx(k,a){if(S&&S.cpu)return;if(snd<2&&AC)try{SE[k](a)}catch(e){}}
 function sched(){
   if(!AC)return;
   while(nextT<AC.currentTime+.25){
@@ -180,7 +181,7 @@ const fits=p=>cells(p).every(([x,y])=>free(x,y));
 function spawn(){
   const [a,b]=S.n.shift();S.n.push(pair());
   if(S.g[1][2]>=0){S.p=null;lose();return}
-  S.p={x:2,y:1,r:0,a,b};S.ph='fall';acc=0;
+  S.p={x:2,y:1,r:0,a,b};S.ph='fall';S.acc=0;S.plan=null;
 }
 function move(dx){if(S.ph!=='fall'||!S.p)return;const q={...S.p,x:S.p.x+dx};if(fits(q)){S.p=q;sfx('move')}}
 function rot(d){
@@ -203,27 +204,29 @@ function lock(){
   for(const [x,y,c] of cells(S.p))if(y>=0)S.g[y][x]=c;
   S.p=null;sfx('land');grav();resolve();
 }
-function grav(){
+function gravG(g){
   for(let x=0;x<C;x++){
-    const col=[];for(let y=R-1;y>=0;y--)if(S.g[y][x]>=0)col.push(S.g[y][x]);
-    for(let y=R-1,i=0;y>=0;y--,i++)S.g[y][x]=i<col.length?col[i]:-1;
+    const col=[];for(let y=R-1;y>=0;y--)if(g[y][x]>=0)col.push(g[y][x]);
+    for(let y=R-1,i=0;y>=0;y--,i++)g[y][x]=i<col.length?col[i]:-1;
   }
 }
-function groups(){
+function groupsG(g,need){
   const seen=Array.from({length:R},()=>Array(C).fill(false)),out=[];
   for(let y=1;y<R;y++)for(let x=0;x<C;x++){
-    const c=S.g[y][x];if(c<0||c===G||seen[y][x])continue;
+    const c=g[y][x];if(c<0||c===G||seen[y][x])continue;
     const st=[[x,y]],grp=[];seen[y][x]=true;
     while(st.length){const [cx,cy]=st.pop();grp.push([cx,cy]);
       for(const [dx,dy] of D){const ax=cx+dx,ay=cy+dy;
-        if(ax>=0&&ax<C&&ay>=1&&ay<R&&!seen[ay][ax]&&S.g[ay][ax]===c){seen[ay][ax]=true;st.push([ax,ay])}}}
-    if(grp.length>=S.need)out.push(...grp);
+        if(ax>=0&&ax<C&&ay>=1&&ay<R&&!seen[ay][ax]&&g[ay][ax]===c){seen[ay][ax]=true;st.push([ax,ay])}}}
+    if(grp.length>=need)out.push(...grp);
   }
   return out;
 }
+function grav(){gravG(S.g)}
+function groups(){return groupsG(S.g,S.need)}
 function resolve(){
   const f=groups();
-  if(f.length){S.ch++;S.fl=f;S.ph='clear';pt=0;sfx('clear',S.ch);if(S.ch>=2)showPop(S.ch+'れんさ！');return}
+  if(f.length){S.ch++;S.fl=f;S.ph='clear';S.pt=0;sfx('clear',S.ch);if(S.ch>=2)showPop(S.ch+'れんさ！');return}
   S.ch=0;S.fl=[];
   if(S.pend>0)dropGarbage();
   if(S.ph!=='over')spawn();
@@ -236,10 +239,13 @@ function clearNow(){
   }
   const gain=n*10*CB[Math.min(S.ch,CB.length)-1];
   S.sc+=gain;S.cnt+=n;S.mc=Math.max(S.mc,S.ch);
-  if(mode==='vs'){
+  if(mode==='vs'||mode==='cpu'){
     S.atk+=gain;let k=Math.floor(S.atk/70);S.atk-=k*70;
     const off=Math.min(k,S.pend);S.pend-=off;k-=off;
-    if(k>0)send({t:'g',n:k});
+    if(k>0){
+      if(mode==='vs')send({t:'g',n:k});
+      else{const t=S.cpu?P:CPU;if(t){t.pend+=k;if(S.cpu&&snd<2&&AC)try{SE.warn()}catch(e){}}}
+    }
   }
   S.fl=[];grav();resolve();
 }
@@ -254,20 +260,82 @@ function dropGarbage(){
   }
 }
 function lose(){
+  if(S.cpu){S.ph='over';S.p=null;S=P;rng=P.rng||rng;win();return}
   S.ph='over';bgmStop();sfx('lose');
-  if(mode==='vs'){send({t:'lose'});result(false);return}
+  if(mode==='vs'||mode==='cpu'){if(mode==='vs')send({t:'lose'});result(false);return}
   if(S.sc>S.best){S.best=S.sc;lset(bestKey(),S.best)}
   screen('over');
 }
 function win(){if(S.ph==='over')return;S.ph='over';S.p=null;bgmStop();sfx('win');result(true)}
 function result(w){again={me:false,op:again.op};screen(w?'win':'lose')}
-function showPop(t){pop.textContent=t;pop.classList.remove('go');void pop.offsetWidth;pop.classList.add('go')}
+function showPop(t){if(S&&S.cpu)return;pop.textContent=t;pop.classList.remove('go');void pop.offsetWidth;pop.classList.add('go')}
 function beginSolo(){ac();mode='solo';document.body.classList.remove('vs');rng=Math.random;S=fresh('fall');ov.hidden=true;spawn();bgmStart()}
 function beginVs(seed,nd){
   rng=mulberry(seed);S=fresh('wait',okN(nd));OP=null;again={me:false,op:false};ov.hidden=true;
   let i=3;showPop('3');sfx('cnt');
   const tick=()=>{i--;if(S.ph!=='wait')return;if(i>0){showPop(String(i));sfx('cnt');setTimeout(tick,800)}else{showPop('スタート！');sfx('go');spawn();bgmStart()}};
   setTimeout(tick,800);
+}
+
+/* ---- CPU対戦 ---- */
+const LV=[{name:'よわい',act:380,think:700,depth:0,noise:60,hard:false},
+          {name:'ふつう',act:170,think:350,depth:0,noise:8,hard:true},
+          {name:'つよい',act:70,think:120,depth:1,noise:0,hard:true}];
+const fitsG=(g,p)=>cells(p).every(([x,y])=>x>=0&&x<C&&y<R&&(y<0||g[y][x]<0));
+function reach(g,x,r){for(let i=Math.min(2,x);i<=Math.max(2,x);i++)if(!fitsG(g,{x:i,y:1,r,a:0,b:0}))return false;return true}
+function landG(g,x,r,a,b){
+  const p={x,y:1,r,a,b};if(!fitsG(g,p))return null;
+  while(fitsG(g,{...p,y:p.y+1}))p.y++;
+  const ng=g.map(row=>row.slice());for(const [cx,cy,c] of cells(p))if(cy>=0)ng[cy][cx]=c;gravG(ng);return ng;
+}
+function chainSim(g,need){
+  let ch=0,pow=0;
+  for(;;){const f=groupsG(g,need);if(!f.length)break;ch++;pow+=f.length*10*CB[Math.min(ch,CB.length)-1];
+    for(const [x,y] of f){g[y][x]=-1;for(const [dx,dy] of D){const ax=x+dx,ay=y+dy;if(ax>=0&&ax<C&&ay>=1&&ay<R&&g[ay][ax]===G)g[ay][ax]=-1}}
+    gravG(g)}
+  return {ch,pow};
+}
+function shape(g){
+  let v=0;
+  for(let y=1;y<R;y++)for(let x=0;x<C;x++){const c=g[y][x];if(c<0||c===G)continue;
+    if(x+1<C&&g[y][x+1]===c)v+=3;if(y+1<R&&g[y+1][x]===c)v+=3}
+  for(let x=0;x<C;x++){let h=0;for(let y=0;y<R;y++)if(g[y][x]>=0)h++;v-=h*h*.4;if(h>9)v-=200;if(x===2&&h>=10)v-=2000;else if(x===2&&h>=8)v-=300}
+  return v;
+}
+function opts(g){const o=[];for(let r=0;r<4;r++)for(let x=0;x<C;x++)if(reach(g,x,r))o.push([x,r]);return o}
+function score1(g,x,r,a,b,need,strong){
+  const ng=landG(g,x,r,a,b);if(!ng)return null;const res=chainSim(ng,need);
+  const k=strong?(res.ch>=2?3:.6):1;return {g:ng,v:res.pow*k+shape(ng)};
+}
+function think(b){
+  const L=LV[lv],a=b.p.a,bb=b.p.b;let best=-1e12,bp=[b.p.x,b.p.r];
+  for(const [x,r] of opts(b.g)){
+    const s1=score1(b.g,x,r,a,bb,b.need,L.depth>0);if(!s1)continue;let v=s1.v;
+    if(L.depth&&b.n[0]){let b2=-1e12;for(const [x2,r2] of opts(s1.g)){const s2=score1(s1.g,x2,r2,b.n[0][0],b.n[0][1],b.need,true);if(s2&&s2.v>b2)b2=s2.v}if(b2>-1e12)v=s1.v*.5+b2*.8}
+    v+=Math.random()*L.noise;if(v>best){best=v;bp=[x,r]}
+  }
+  return bp;
+}
+function ai(dt){
+  const L=LV[lv];
+  if(S.ph!=='fall'||!S.p)return;
+  if(!S.plan){S.plan=think(S);S.at=-L.think;return}
+  S.at+=dt;if(S.at<L.act)return;S.at=0;
+  const [tx,tr]=S.plan;
+  if(S.p.r!==tr){const b0=S.p.r;rot(((tr-S.p.r+4)%4)===3?-1:1);if(S.p.r===b0)S.plan[1]=S.p.r;return}
+  if(S.p.x!==tx){const b0=S.p.x;move(Math.sign(tx-S.p.x));if(S.p.x===b0)S.plan[0]=S.p.x;return}
+  if(L.hard)drop();else down();
+}
+function beginCpu(l){
+  ac();hangup();lv=l;mode='cpu';document.body.classList.add('vs');$('opl').textContent='CPU '+LV[l].name;
+  const seed=Math.floor(Math.random()*2**31),id=++gid;
+  rng=mulberry(seed);CPU=fresh('wait');CPU.cpu=true;CPU.rng=rng;
+  rng=mulberry(seed);S=P=fresh('wait');P.rng=rng;OP=null;ov.hidden=true;
+  let i=3;showPop('3');sfx('cnt');
+  const tk=()=>{i--;if(id!==gid||S!==P||P.ph!=='wait')return;
+    if(i>0){showPop(String(i));sfx('cnt');setTimeout(tk,800)}
+    else{showPop('スタート！');sfx('go');spawn();S=CPU;rng=CPU.rng;spawn();S=P;rng=P.rng;bgmStart()}};
+  setTimeout(tk,800);
 }
 
 /* ---- network (中継サーバー経由) ---- */
@@ -310,7 +378,7 @@ function handle(m){
   onMsg(m);
 }
 function paired(){
-  mode='vs';document.body.classList.add('vs');lastSeen=Date.now();
+  mode='vs';$('opl').textContent='あいて';document.body.classList.add('vs');lastSeen=Date.now();
   if(location.hash)history.replaceState(null,'',location.pathname);
   clearInterval(hbT);hbT=setInterval(()=>{send({t:'hb'});if(Date.now()-lastSeen>20000)lost()},2000);
   if(isHost)startRound();else{ov.hidden=false;ov.innerHTML='<h2>つながりました</h2><p>まもなく始まります</p>'}
@@ -346,13 +414,14 @@ function screen(k,msg){
   ov.hidden=false;
   const seg='<p>消える数</p><div class="seg">'+[3,4,5].map(n=>'<button data-k="n'+n+'" aria-pressed="'+(need===n)+'">'+n+'つ</button>').join('')+'</div>';
   const T={
-    title:'<h2>あめだまポップ</h2>'+seg+'<button class="b1" data-k="solo">ひとりで遊ぶ</button><button class="b1" data-k="host">部屋をつくる</button><button class="b2" data-k="join">部屋に入る</button><p>左右スワイプ：移動　タップ：回転<br>下にスワイプ：落とす</p>',
+    title:'<h2>あめだまポップ</h2>'+seg+'<button class="b1" data-k="solo">ひとりで遊ぶ</button><button class="b1" data-k="cpu">CPUと対戦</button><button class="b1" data-k="host">部屋をつくる</button><button class="b2" data-k="join">部屋に入る</button><p>左右スワイプ：移動　タップ：回転<br>下にスワイプ：落とす</p>',
     over:'<h2>ゲームオーバー</h2><p id="m1"></p><button class="b1" data-k="solo">もう一回</button><button class="b2" data-k="title">メニューへ</button>',
     'wait-host':'<h2>部屋をつくりました</h2><p id="m2"></p><div class="big" id="m1"></div><a class="bl" id="line" target="_blank" rel="noopener">LINEで招待する</a><button class="b2" data-k="copy">招待リンクをコピー</button><input id="url" readonly aria-label="招待リンク"><p>友だちが入ると始まります。<br>この画面のまま待ってください</p><button class="b2" data-k="title">やめる</button>',
     join:'<h2>部屋に入る</h2><p id="m1">友だちの部屋番号（6けた）</p><input id="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000"><button class="b1" data-k="go">入る</button><button class="b2" data-k="title">もどる</button>',
     connecting:'<h2>接続しています…</h2><button class="b2" data-k="title">やめる</button>',
     win:'<h2>かち！</h2><p id="m1"></p><button class="b1" data-k="again">もう一回</button><button class="b2" data-k="title">メニューへ</button>',
     lose:'<h2>まけ…</h2><p id="m1"></p><button class="b1" data-k="again">もう一回</button><button class="b2" data-k="title">メニューへ</button>',
+    cpu:'<h2>CPUと対戦</h2><p id="m1"></p><button class="b1" data-k="lv0">よわい</button><button class="b1" data-k="lv1">ふつう</button><button class="b1" data-k="lv2">つよい</button><button class="b2" data-k="title">もどる</button>',
     err:'<h2>おしらせ</h2><p id="m1"></p><button class="b1" data-k="title">メニューへ</button>'
   };
   ov.innerHTML=T[k];
@@ -364,12 +433,15 @@ function screen(k,msg){
     $('line').href='https://line.me/R/share?text='+encodeURIComponent('あめだまポップで対戦しよう！\n'+u);
   }
   if(k==='err')m1.textContent=msg||'';
+  if(k==='cpu')m1.textContent='強さを選んでください（'+need+'つ消し）';
   if(k==='join'){if(msg)m1.textContent=msg;$('code').value=roomCode}
 }
 ov.addEventListener('click',e=>{
   const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
   if(k==='solo'){hangup();beginSolo()}
   else if(k==='host')host();
+  else if(k==='cpu')screen('cpu');
+  else if(/^lv[012]$/.test(k))beginCpu(+k[2]);
   else if(k==='join'){roomCode='';screen('join')}
   else if(k==='go')join($('code').value.trim());
   else if(k==='title')toTitle();
@@ -380,10 +452,11 @@ ov.addEventListener('click',e=>{
     const fb=()=>{try{inp.focus();inp.select();inp.setSelectionRange(0,999);document.execCommand('copy');done()}catch(_){b.textContent='下の文字を長押ししてコピー'}};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,fb);else fb();
   }
+  else if(k==='again'&&mode==='cpu')beginCpu(lv);
   else if(k==='again'){if(!partner){screen('err','あいてとの接続が切れました。');return}again.me=true;send({t:'again'});b.textContent='あいてを待っています';b.disabled=true;checkAgain()}
 });
 ov.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code')join(e.target.value.trim())});
-function toTitle(){bgmStop();hangup();mode='solo';document.body.classList.remove('vs');S=fresh('title');screen('title')}
+function toTitle(){bgmStop();hangup();gid++;P=CPU=null;mode='solo';document.body.classList.remove('vs');S=fresh('title');screen('title')}
 function fromHash(){
   const h=location.hash.slice(1);
   if(!/^\d{6}$/.test(h))return false;
@@ -411,7 +484,7 @@ function draw(){
   for(let y=1;y<R-1;y++){ctx.beginPath();ctx.moveTo(0,y*cs+.5);ctx.lineTo(W,y*cs+.5);ctx.stroke()}
   ctx.strokeStyle='#ff4f8b88';ctx.setLineDash([4,4]);ctx.strokeRect(2*cs+2,2,cs-4,cs-4);ctx.setLineDash([]);
   const fl=new Set(S.fl.map(([x,y])=>x+','+y));
-  const blink=S.ph==='clear'?(Math.floor(pt/80)%2?0.3:1):1;
+  const blink=S.ph==='clear'?(Math.floor(S.pt/80)%2?0.3:1):1;
   for(let y=1;y<R;y++)for(let x=0;x<C;x++){const c=S.g[y][x];if(c>=0)candy(ctx,x*cs,(y-1)*cs,cs,c,fl.has(x+','+y)?blink:1)}
   if(S.p&&S.ph==='fall'){
     const gp={...S.p};while(fits({...gp,y:gp.y+1}))gp.y++;
@@ -425,7 +498,7 @@ function draw(){
   const w=$('warn');if(S.pend>0){w.hidden=false;w.textContent='じゃまだま '+S.pend}else w.hidden=true;
   $('sc').textContent=S.sc.toLocaleString();$('bs').textContent=Math.max(S.best,S.sc).toLocaleString();$('mc').textContent=S.mc;
   $('rl').textContent=S.need+'つ消し';
-  if(mode==='vs'){
+  if(mode==='vs'||mode==='cpu'){
     const o=12;oc.clearRect(0,0,o*C,o*(R-1));
     if(OP){
       for(let y=1;y<R;y++)for(let x=0;x<C;x++){const c=OP.g[y]&&OP.g[y][x];if(c>=0&&c<=G)candy(oc,x*o,(y-1)*o,o,c,1)}
@@ -448,12 +521,21 @@ function size(){
 }
 const sizer=new ResizeObserver(size);sizer.observe(wrap);
 
+function stepB(dt){
+  if(S.ph==='fall'&&S.p){
+    S.acc+=dt;const iv=Math.max(140,750-Math.floor(S.cnt/24)*50);
+    if(S.acc>=iv){S.acc=0;down()}
+  }else if(S.ph==='clear'){S.pt+=dt;if(S.pt>420)clearNow()}
+}
 function loop(t){
   const dt=Math.min(100,t-(last||t));last=t;
-  if(S.ph==='fall'&&S.p){
-    acc+=dt;const iv=Math.max(140,750-Math.floor(S.cnt/24)*50);
-    if(acc>=iv){acc=0;down()}
-  }else if(S.ph==='clear'){pt+=dt;if(pt>420)clearNow()}
+  stepB(dt);
+  if(mode==='cpu'&&CPU&&P&&S===P&&P.ph!=='over'&&P.ph!=='wait'&&CPU.ph!=='over'){
+    const sv=S,sr=rng;S=CPU;rng=CPU.rng;
+    try{ai(dt);if(S===CPU)stepB(dt)}catch(e){}
+    S=sv;rng=sr;
+  }
+  if(mode==='cpu'&&CPU)OP={g:CPU.g,p:CPU.p&&CPU.ph==='fall'?cells(CPU.p):null,pd:CPU.pend};
   if(mode==='vs'&&partner&&S.ph!=='over'){sendT+=dt;if(sendT>250){sendT=0;send({t:'b',g:S.g,p:S.p?cells(S.p):null,pd:S.pend})}}
   draw();requestAnimationFrame(loop);
 }
