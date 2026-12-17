@@ -22,9 +22,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <style>
 header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0 6px;max-width:520px;width:100%;margin:0 auto}
 h1{margin:0;font-size:clamp(24px,6vw,32px);line-height:1.05;font-weight:800;color:var(--pink);text-shadow:0 2px 0 #7a1f55}
-#menu{background:#ffffff1a;border:2px solid #ffffff33;border-radius:999px;padding:0 14px;min-height:44px;font-size:14px}
+.hb{white-space:nowrap;background:#ffffff1a;border:2px solid #ffffff33;border-radius:999px;padding:0 14px;min-height:44px;font-size:14px}
 </style>
-<header><h1>あめだまポップ</h1><button id="menu">メニュー</button></header>
+<header><h1>あめだまポップ</h1><span style="display:flex;gap:6px"><button id="snd" class="hb">♪ 全部</button><button id="menu" class="hb">メニュー</button></span></header>
 
 <style>
 #wrap{flex:1;min-height:0;display:flex;gap:10px;justify-content:center;align-items:center;max-width:520px;width:100%;margin:0 auto}
@@ -106,6 +106,62 @@ const loadBest=()=>{try{return +localStorage.getItem('amedama-best')||0}catch(e)
 const saveBest=v=>{try{localStorage.setItem('amedama-best',v)}catch(e){}};
 const fresh=ph=>({g:Array.from({length:R},()=>Array(C).fill(-1)),p:null,n:[pair(),pair()],sc:0,ch:0,mc:0,cnt:0,ph,fl:[],atk:0,pend:0,best:Math.max(loadBest(),S?S.best:0)});
 
+/* ---- sound ---- */
+let AC=null,sfxG,bgmG,bgmOn=false,step=0,nextT=0,btimer=null;
+let snd=(()=>{try{return +localStorage.getItem('amedama-sound')||0}catch(e){return 0}})(); /* 0全部 1効果音 2なし */
+const SNL=['♪ 全部','♪ 効果音','♪ なし'];
+const SPB=60/144/2;
+const MEL=[72,0,76,79,77,76,74,0, 72,0,67,0,69,71,72,0, 74,0,77,81,79,77,76,0, 74,76,77,74,72,0,0,0,
+           76,0,79,84,83,81,79,0, 77,0,76,74,72,74,76,0, 77,76,74,72,71,72,74,0, 72,0,67,0,72,0,0,0];
+const BASS=[48,48,50,43,48,53,43,48];
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function ac(){
+  try{
+    if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();
+      const ms=AC.createGain();ms.gain.value=.6;ms.connect(AC.destination);
+      sfxG=AC.createGain();sfxG.connect(ms);bgmG=AC.createGain();bgmG.gain.value=.5;bgmG.connect(ms);applySnd()}
+    if(AC.state==='suspended')AC.resume();
+  }catch(e){}
+}
+function tone(f,d,type,vol,t,dest,f2){
+  if(!AC)return;t=t??AC.currentTime;
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g);g.connect(dest||sfxG);o.start(t);o.stop(t+d+.03);
+}
+const at=s=>(AC?AC.currentTime:0)+s;
+const SE={
+  move:()=>tone(620,.035,'square',.05),
+  rot:()=>tone(780,.06,'triangle',.12,null,null,1150),
+  land:()=>tone(200,.09,'sine',.3,null,null,90),
+  drop:()=>tone(900,.12,'triangle',.08,null,null,200),
+  clear:ch=>{const b=72+Math.min(ch-1,8)*2;[0,4,7,12].forEach((n,i)=>tone(hz(b+n),.12,'square',.08,at(i*.055)));tone(hz(b+24),.25,'triangle',.1,at(.22))},
+  garb:()=>{tone(110,.25,'triangle',.35,null,null,45);tone(70,.3,'sine',.3,at(.05),null,40)},
+  warn:()=>{tone(440,.08,'square',.06);tone(440,.08,'square',.06,at(.12))},
+  cnt:()=>tone(660,.12,'square',.08),
+  go:()=>tone(1320,.25,'square',.08),
+  win:()=>[72,76,79,84,79,84].forEach((m,i)=>tone(hz(m),i===5?.5:.14,'square',.08,at(i*.13))),
+  lose:()=>[67,63,60,55].forEach((m,i)=>tone(hz(m),i===3?.6:.22,'triangle',.14,at(i*.25)))
+};
+function sfx(k,a){if(snd<2&&AC)try{SE[k](a)}catch(e){}}
+function sched(){
+  if(!AC)return;
+  while(nextT<AC.currentTime+.25){
+    const s=step%64,i=s&7,m=MEL[s];
+    if(m)tone(hz(m),SPB*.85,'square',.07,nextT,bgmG);
+    if(i%2===0){const r=BASS[s>>3];tone(hz([r,r+7,r+12,r+7][i/2]),SPB*1.7,'triangle',.18,nextT,bgmG)}
+    nextT+=SPB;step++;
+  }
+}
+function bgmStart(){if(!AC||snd!==0||bgmOn)return;bgmOn=true;step=0;nextT=AC.currentTime+.1;btimer=setInterval(sched,50)}
+function bgmStop(){bgmOn=false;clearInterval(btimer)}
+const playing=()=>S&&['fall','clear','wait'].includes(S.ph);
+function applySnd(){
+  document.getElementById('snd').textContent=SNL[snd];
+  if(snd===0&&playing())bgmStart();else bgmStop();
+}
+
 const cells=p=>[[p.x,p.y,p.a],[p.x+D[p.r][0],p.y+D[p.r][1],p.b]];
 const free=(x,y)=>x>=0&&x<C&&y<R&&(y<0||S.g[y][x]<0);
 const fits=p=>cells(p).every(([x,y])=>free(x,y));
@@ -116,15 +172,15 @@ function spawn(){
   if(S.g[1][2]>=0){S.p=null;lose();return}
   S.p={x:2,y:1,r:0,a,b};S.ph='fall';acc=0;
 }
-function move(dx){if(S.ph!=='fall'||!S.p)return;const q={...S.p,x:S.p.x+dx};if(fits(q))S.p=q}
+function move(dx){if(S.ph!=='fall'||!S.p)return;const q={...S.p,x:S.p.x+dx};if(fits(q)){S.p=q;sfx('move')}}
 function rot(d){
   if(S.ph!=='fall'||!S.p)return;
   const q={...S.p,r:(S.p.r+d+4)%4};
-  if(fits(q)){S.p=q;return}
+  if(fits(q)){S.p=q;sfx('rot');return}
   const k={...q,x:q.x-D[q.r][0],y:q.y-D[q.r][1]};
-  if(fits(k)){S.p=k;return}
+  if(fits(k)){S.p=k;sfx('rot');return}
   const t={...S.p,r:(S.p.r+2)%4},k2={...t,x:t.x-D[t.r][0],y:t.y-D[t.r][1]};
-  if(fits(t))S.p=t;else if(fits(k2))S.p=k2;
+  if(fits(t)){S.p=t;sfx('rot')}else if(fits(k2)){S.p=k2;sfx('rot')}
 }
 function down(){
   if(S.ph!=='fall'||!S.p)return false;
@@ -132,10 +188,10 @@ function down(){
   if(fits(q)){S.p=q;return true}
   lock();return false;
 }
-function drop(){if(S.ph!=='fall'||!S.p)return;let n=0;while(down())n++;S.sc+=n}
+function drop(){if(S.ph!=='fall'||!S.p)return;sfx('drop');let n=0;while(down())n++;S.sc+=n}
 function lock(){
   for(const [x,y,c] of cells(S.p))if(y>=0)S.g[y][x]=c;
-  S.p=null;grav();resolve();
+  S.p=null;sfx('land');grav();resolve();
 }
 function grav(){
   for(let x=0;x<C;x++){
@@ -157,7 +213,7 @@ function groups(){
 }
 function resolve(){
   const f=groups();
-  if(f.length){S.ch++;S.fl=f;S.ph='clear';pt=0;if(S.ch>=2)showPop(S.ch+'れんさ！');return}
+  if(f.length){S.ch++;S.fl=f;S.ph='clear';pt=0;sfx('clear',S.ch);if(S.ch>=2)showPop(S.ch+'れんさ！');return}
   S.ch=0;S.fl=[];
   if(S.pend>0)dropGarbage();
   if(S.ph!=='over')spawn();
@@ -178,7 +234,7 @@ function clearNow(){
   S.fl=[];grav();resolve();
 }
 function dropGarbage(){
-  let n=Math.min(S.pend,30);S.pend-=n;
+  let n=Math.min(S.pend,30);S.pend-=n;if(n>0)sfx('garb');
   const add=Array(C).fill(Math.floor(n/C));let rem=n%C;
   const cols=[0,1,2,3,4,5].sort(()=>Math.random()-.5);
   for(let i=0;i<rem;i++)add[cols[i]]++;
@@ -188,19 +244,19 @@ function dropGarbage(){
   }
 }
 function lose(){
-  S.ph='over';
+  S.ph='over';bgmStop();sfx('lose');
   if(mode==='vs'){send({t:'lose'});result(false);return}
   if(S.sc>S.best){S.best=S.sc;saveBest(S.best)}
   screen('over');
 }
-function win(){if(S.ph==='over')return;S.ph='over';S.p=null;result(true)}
+function win(){if(S.ph==='over')return;S.ph='over';S.p=null;bgmStop();sfx('win');result(true)}
 function result(w){again={me:false,op:again.op};screen(w?'win':'lose')}
 function showPop(t){pop.textContent=t;pop.classList.remove('go');void pop.offsetWidth;pop.classList.add('go')}
-function beginSolo(){mode='solo';document.body.classList.remove('vs');rng=Math.random;S=fresh('fall');ov.hidden=true;spawn()}
+function beginSolo(){mode='solo';document.body.classList.remove('vs');rng=Math.random;S=fresh('fall');ov.hidden=true;spawn();bgmStart()}
 function beginVs(seed){
   rng=mulberry(seed);S=fresh('wait');OP=null;again={me:false,op:false};ov.hidden=true;
-  let i=3;showPop('3');
-  const tick=()=>{i--;if(S.ph!=='wait')return;if(i>0){showPop(String(i));setTimeout(tick,800)}else{showPop('スタート！');spawn()}};
+  let i=3;showPop('3');sfx('cnt');
+  const tick=()=>{i--;if(S.ph!=='wait')return;if(i>0){showPop(String(i));sfx('cnt');setTimeout(tick,800)}else{showPop('スタート！');sfx('go');spawn();bgmStart()}};
   setTimeout(tick,800);
 }
 
@@ -234,7 +290,7 @@ function startRound(){const seed=Math.floor(Math.random()*2**31);send({t:'start'
 function onMsg(m){
   if(!m||typeof m!=='object')return;
   if(m.t==='start'&&!isHost)beginVs(m.seed|0);
-  else if(m.t==='g'&&S.ph!=='over'){S.pend+=Math.max(0,m.n|0)}
+  else if(m.t==='g'&&S.ph!=='over'){S.pend+=Math.max(0,m.n|0);sfx('warn')}
   else if(m.t==='b'&&Array.isArray(m.g))OP=m;
   else if(m.t==='lose')win();
   else if(m.t==='again'){again.op=true;checkAgain()}
@@ -276,7 +332,7 @@ ov.addEventListener('click',e=>{
   else if(k==='again'){if(!conn||!conn.open){screen('err','あいてとの接続が切れました。');return}again.me=true;send({t:'again'});b.textContent='あいてを待っています';b.disabled=true;checkAgain()}
 });
 ov.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code')join(e.target.value.trim())});
-function toTitle(){hangup();mode='solo';document.body.classList.remove('vs');S=fresh('title');screen('title')}
+function toTitle(){bgmStop();hangup();mode='solo';document.body.classList.remove('vs');S=fresh('title');screen('title')}
 
 /* ---- draw ---- */
 function candy(c,x,y,s,col,al){
@@ -362,6 +418,10 @@ addEventListener('keydown',e=>{
   if(m){e.preventDefault();act[m]()}
 });
 $('menu').addEventListener('click',toTitle);
+$('snd').addEventListener('click',()=>{ac();snd=(snd+1)%3;try{localStorage.setItem('amedama-sound',snd)}catch(e){}applySnd()});
+addEventListener('pointerdown',ac,true);addEventListener('keydown',ac,true);
+document.addEventListener('visibilitychange',()=>{if(!AC)return;try{document.hidden?AC.suspend():AC.resume()}catch(e){}});
+$('snd').textContent=SNL[snd];
 
 S=fresh('title');
 const h=location.hash.slice(1);
