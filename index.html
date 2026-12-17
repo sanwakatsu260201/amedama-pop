@@ -120,7 +120,8 @@ function ac(){
     if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();
       const ms=AC.createGain();ms.gain.value=.6;ms.connect(AC.destination);
       sfxG=AC.createGain();sfxG.connect(ms);bgmG=AC.createGain();bgmG.gain.value=.5;bgmG.connect(ms);applySnd()}
-    if(AC.state==='suspended')AC.resume();
+    if(AC.state!=='running')AC.resume();
+    if(!ac.u){ac.u=1;const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0)}
   }catch(e){}
 }
 function tone(f,d,type,vol,t,dest,f2){
@@ -252,7 +253,7 @@ function lose(){
 function win(){if(S.ph==='over')return;S.ph='over';S.p=null;bgmStop();sfx('win');result(true)}
 function result(w){again={me:false,op:again.op};screen(w?'win':'lose')}
 function showPop(t){pop.textContent=t;pop.classList.remove('go');void pop.offsetWidth;pop.classList.add('go')}
-function beginSolo(){mode='solo';document.body.classList.remove('vs');rng=Math.random;S=fresh('fall');ov.hidden=true;spawn();bgmStart()}
+function beginSolo(){ac();mode='solo';document.body.classList.remove('vs');rng=Math.random;S=fresh('fall');ov.hidden=true;spawn();bgmStart()}
 function beginVs(seed){
   rng=mulberry(seed);S=fresh('wait');OP=null;again={me:false,op:false};ov.hidden=true;
   let i=3;showPop('3');sfx('cnt');
@@ -419,7 +420,8 @@ addEventListener('keydown',e=>{
 });
 $('menu').addEventListener('click',toTitle);
 $('snd').addEventListener('click',()=>{ac();snd=(snd+1)%3;try{localStorage.setItem('amedama-sound',snd)}catch(e){}applySnd()});
-addEventListener('pointerdown',ac,true);addEventListener('keydown',ac,true);
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+for(const ev of ['pointerdown','touchend','click','keydown'])addEventListener(ev,ac,true);
 document.addEventListener('visibilitychange',()=>{if(!AC)return;try{document.hidden?AC.suspend():AC.resume()}catch(e){}});
 $('snd').textContent=SNL[snd];
 
